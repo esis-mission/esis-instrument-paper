@@ -741,8 +741,8 @@ Smart, R.~T. 2026{\natexlab{b}}, {utu}, v0.7.0 Zenodo,
 % type=
 \bibitem[{R.~T. Smart \& J.~D. Parker(2026{\natexlab{a}})Smart \&
   Parker}]{msfc_ccd}
-Smart, R.~T., \& Parker, J.~D. 2026{\natexlab{a}}, {msfc{-}ccd}, v1.2.0 Zenodo,
-  \dodoi{10.5281/zenodo.23400570}
+Smart, R.~T., \& Parker, J.~D. 2026{\natexlab{a}}, {msfc{-}ccd}, v1.2.1 Zenodo,
+  \dodoi{10.5281/zenodo.24450177}
 
 % type=
 \bibitem[{R.~T. Smart \& J.~D. Parker(2026{\natexlab{b}})Smart \&
@@ -760,7 +760,7 @@ Smart, R.~T., Parker, J.~D., \& Kankelborg, C.~C. 2026{\natexlab{a}}, {esis},
 \bibitem[{R.~T. Smart {et~al.}(2026{\natexlab{b}})Smart, Parker, \&
   Kankelborg}]{optika}
 Smart, R.~T., Parker, J.~D., \& Kankelborg, C.~C. 2026{\natexlab{b}}, {optika},
-  v3.11.0 Zenodo, \dodoi{10.5281/zenodo.24429342}
+  v3.13.0 Zenodo, \dodoi{10.5281/zenodo.24751752}
 
 % type= article
 \bibitem[{ {SPICE Consortium} {et~al.}(2020){SPICE Consortium}, {Anderson},
