@@ -74,7 +74,9 @@ def grating_figure() -> aastex.Figure:
             vmax=limit,
             rasterized=True,
         )
-        aperture.plot(
+        # each grating has its own clear aperture, found in its interferograms
+        outline = aperture.replace(vertices=aperture.vertices[{axis: index}])
+        outline.plot(
             ax=ax,
             components=("x", "y"),
             unit=_unit_position,
