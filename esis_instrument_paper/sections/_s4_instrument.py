@@ -284,7 +284,9 @@ used to shield each \CCD\ from visible light.
 The \Al\ film is supported by a \filterMeshPitch\ line per inch (lpi) \Ni\ mesh, with \filterMeshRatio\ transmission.
 The theoretical filter transmission curve, modeled from CXRO data~\citep{Henke93}, is displayed in
 Figure~\ref{fig:componentEfficiencyVsWavelength}.
-We conservatively estimate filter oxidation at the time of launch as a \filterOxideThickness\ thick layer of Al$_2$O$_3$.
+We estimate that at launch each side of the filter carried a \filterOxideThickness\ thick layer of Al$_2$O$_3$.
+This is more oxide than new filters carry and less than filters aged for a year or more~\citep{Powell90}, and it is
+consistent with the brightness of \OV\ in the flight images.
 
 An \Al\ filter is positioned in front of the focal plane of each \CCD\ by a filter tube, creating a light-tight box with a
 labyrinthine evacuation vent (\eg, Figure~\ref{fig:cameras}).

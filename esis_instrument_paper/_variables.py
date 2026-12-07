@@ -486,7 +486,7 @@ def _optics() -> list[aastex.Variable]:
     the design parameters.
 
     Each design parameter is taken from a single channel as designed, and its
-    measured counterpart, where there is one, from the instrument that flew.
+    counterpart as flown, where there is one, from the instrument that flew.
     Efficiencies are at the O V line, at normal incidence.
     """
     f1 = esis.flights.f1
@@ -517,13 +517,12 @@ def _optics() -> list[aastex.Variable]:
     spacing = grating.rulings.spacing.coefficients
     spacing_measured = as_built.grating.rulings.spacing.coefficients
 
-    # A flight grating itself, coating and grooves together, in first order.
-    efficiency = f1.optics.gratings.efficiencies.efficiency_vs_wavelength()
-    efficiency_grating = na.interp(
-        x=wavelength,
-        xp=efficiency.inputs.wavelength,
-        fp=efficiency.outputs,
-    )
+    # A flight grating as it flew, in first order: its coating with the oxide
+    # grown by the flight, and its grooves, which are inferred from the
+    # measured efficiency of one of them.
+    efficiency_grating = _reflectance(
+        as_built.grating.material, wavelength, normal
+    ) * _grooves(as_built.grating.rulings, wavelength)
 
     # a filter transmits, and its efficiency is computed as a mirror's is
     efficiency_filter = _reflectance(design.filter.material, wavelength, normal)
@@ -559,8 +558,9 @@ def _optics() -> list[aastex.Variable]:
             ),
         ),
         aastex.Variable(
-            # the coating fitted to the witness, on the substrate of the mirror
-            name="primaryEfficiencyMeasured",
+            # the coating fitted to the witness, on the substrate of the
+            # mirror, with the oxide grown by the flight
+            name="primaryEfficiencyAsFlown",
             value=_percent(efficiency_primary),
         ),
         aastex.Variable(
@@ -627,7 +627,7 @@ def _optics() -> list[aastex.Variable]:
             value=_percent(_grooves(as_built.grating.rulings, wavelength)),
         ),
         aastex.Variable(
-            name="gratingEfficiencyMeasured",
+            name="gratingEfficiencyAsFlown",
             value=_percent(efficiency_grating),
         ),
         aastex.Variable(
@@ -674,9 +674,8 @@ def _optics() -> list[aastex.Variable]:
             value=spectrum.Mg_X.wavelength,
         ),
         aastex.Variable(
-            # The efficiency of a channel at the O V line: the product of the
-            # efficiencies of its parts, each the measured value where there
-            # is one.
+            # The efficiency of a channel at the O V line as it flew: the
+            # product of the efficiencies of its parts as they flew.
             name="totalEfficiency",
             value=_fixed(
                 _percent(
