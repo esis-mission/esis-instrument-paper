@@ -1,4 +1,5 @@
 import collections.abc
+import inspect
 
 import aastex
 import astropy.constants
@@ -271,6 +272,7 @@ def variables() -> list[aastex.Variable]:
         *_abstract(),
         *_energy_transfer(),
         *_optics(),
+        *_figures(),
         *_optimization(),
         *_coatings(),
         *_sensitivity(),
@@ -687,6 +689,46 @@ def _optics() -> list[aastex.Variable]:
                 ),
                 2,
             ),
+        ),
+    ]
+
+
+def _period_cutoff(
+    figure_measurement: collections.abc.Callable[..., object],
+) -> u.Quantity:
+    """
+    The period of the ripples whose amplitude the filter of a map of the
+    figure of an optic halves.
+
+    The instrument as built loads each map with the default of its
+    ``period_cutoff``, so the default is the period it is filtered at.
+
+    Parameters
+    ----------
+    figure_measurement
+        The function which loads the map.
+    """
+    signature = inspect.signature(figure_measurement)
+    return signature.parameters["period_cutoff"].default
+
+
+def _figures() -> list[aastex.Variable]:
+    """
+    The variables cited by the captions of the measured figures of the optics
+    and by the table of their surface errors.
+
+    The structure finer than these periods is filtered out of the maps, since
+    it is mostly the error of the interferometer.
+    """
+    optics = esis.flights.f1.optics
+    return [
+        aastex.Variable(
+            name="primaryFigurePeriodCutoff",
+            value=_period_cutoff(optics.primaries.figures.figure_measurement),
+        ),
+        aastex.Variable(
+            name="gratingFigurePeriodCutoff",
+            value=_period_cutoff(optics.gratings.figures.figure_measurement),
         ),
     ]
 

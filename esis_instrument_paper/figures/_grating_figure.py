@@ -104,6 +104,8 @@ Surface height of the four flight gratings over their clear apertures (black out
 at their centers of curvature at Montana State University.
 Each map is the mean of three measurements, with the grating aligned again before each, after the reference measurement
 of the interferometer, smoothed, has been subtracted from them.
+Structure finer than \gratingFigurePeriodCutoff, which is mostly the error of the interferometer, has been filtered out
+of the mean with a Gaussian that halves the amplitude of a ripple of that period.
 Piston, tilt, and power have been removed.
 A narrow border at the edge of each clear aperture, where the ruled area meets the border of the blank, is not shown.
 The slope errors of the gratings in Table~\ref{table:error} are computed from these maps.
