@@ -251,6 +251,7 @@ The grating efficiency is from a measurement of the Channel
 \testGratingChannelIndex\ grating taken on \testGratingDate\ at an angle of
 incidence of \gratingMeasurementIncidenceAngle.
 The filter efficiency is a theoretical model that includes the filter mesh,
-\filterThickness\ of \Al\ and \filterOxideThickness\ of \Al\ oxide."""))
+\filterThickness\ of \Al\ and \filterOxideThickness\ of \Al\ oxide on each
+side."""))
 
     return result
