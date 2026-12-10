@@ -199,8 +199,10 @@ The mesh alone lowers it by a factor of \mtfMesh, its term in Table~\ref{table:e
 The model as built keeps between \mtfRatioAsBuiltMin\ and \mtfRatioAsBuiltMax\ of the \MTF\ as designed, more than the
 \mtfFigureAllocated\ that the error budget allocates to the figures of the primary mirror and grating together, so the
 optics as built cost less than their allocation despite the slope error of the primary mirror.
-The model samples the measured figures only where its rays cross the optics, about \primaryRaySpacing\ apart on the
-primary mirror, so it leaves out any structure finer than that.
+The measured maps leave out the structure of the figures finer than \primaryFigurePeriodCutoff\ on the primary mirror
+and \gratingFigurePeriodCutoff\ on the grating, which is mostly the error of the interferometer
+(Figures~\ref{fig:primaryFigure} and~\ref{fig:gratingFigure}), so the model leaves it out too.
+Its rays, about \primaryRaySpacing\ apart on the primary mirror, finely sample the structure the maps keep.
 These values include only the optics, not the \CCD\ or the pointing terms of Table~\ref{table:errorBudget}."""
     )
     subsection_optimization.append(esis_instrument_paper.figures.psf_diffraction())
