@@ -83,6 +83,8 @@ Surface height of the flight primary mirror over its clear aperture (black outli
 at its center of curvature at Montana State University.
 The map is the mean of two measurements, with the mirror turned half a turn about its axis between them.
 Piston, tilt, power, and the spherical aberration of a paraboloid seen from its center of curvature have been removed.
+Structure finer than \primaryFigurePeriodCutoff, which is mostly the error of the interferometer, has been filtered out
+with a Gaussian that halves the amplitude of a ripple of that period.
 The disk at the center, behind the central obscuration, was not measured.
 The slope error of the primary mirror in Table~\ref{table:error} is computed from this map.
 Which way the mirror was turned about its axis in flight is not known, so the map is shown as it was
