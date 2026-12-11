@@ -56,17 +56,26 @@ jobs:
         with:
           path: ~/.fiasco
           key: chianti-${{ steps.chianti.outputs.version }}
+      # CHIANTI now publishes the files of its database on Zenodo, and no
+      # longer from the server where fiasco 0.9.0 looks for them, so the
+      # versions it has moved are downloaded from there. Any other version
+      # is downloaded from wherever fiasco looks for it.
       - name: Download and build the CHIANTI database
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           python -c "
           import fiasco
           from fiasco.util import check_database
+          from fiasco.util.setup_db import LATEST_VERSION
+          urls = {
+              '11.0.2': 'https://zenodo.org/records/24761971/files/CHIANTI_11.0.2_database.tar.gz',
+          }
           check_database(
               hdf5_dbase_root=fiasco.defaults['hdf5_dbase_root'],
               ascii_dbase_root=fiasco.defaults['ascii_dbase_root'],
               ask_before=False,
               show_progress=False,
+              ascii_dbase_url=urls.get(LATEST_VERSION),
           )
           "
       # The effective area is remembered against the version of `optika` which
