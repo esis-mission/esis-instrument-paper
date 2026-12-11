@@ -741,26 +741,26 @@ Smart, R.~T. 2026{\natexlab{b}}, {utu}, v0.7.0 Zenodo,
 % type=
 \bibitem[{R.~T. Smart \& J.~D. Parker(2026{\natexlab{a}})Smart \&
   Parker}]{msfc_ccd}
-Smart, R.~T., \& Parker, J.~D. 2026{\natexlab{a}}, {msfc{-}ccd}, v1.2.0 Zenodo,
-  \dodoi{10.5281/zenodo.23400570}
+Smart, R.~T., \& Parker, J.~D. 2026{\natexlab{a}}, {msfc{-}ccd}, v1.2.1 Zenodo,
+  \dodoi{10.5281/zenodo.24450177}
 
 % type=
 \bibitem[{R.~T. Smart \& J.~D. Parker(2026{\natexlab{b}})Smart \&
   Parker}]{named_arrays}
-Smart, R.~T., \& Parker, J.~D. 2026{\natexlab{b}}, {named{-}arrays}, v2.20.0
-  Zenodo, \dodoi{10.5281/zenodo.24172452}
+Smart, R.~T., \& Parker, J.~D. 2026{\natexlab{b}}, {named{-}arrays}, v2.20.1
+  Zenodo, \dodoi{10.5281/zenodo.24873273}
 
 % type=
 \bibitem[{R.~T. Smart {et~al.}(2026{\natexlab{a}})Smart, Parker, \&
   Kankelborg}]{esis}
 Smart, R.~T., Parker, J.~D., \& Kankelborg, C.~C. 2026{\natexlab{a}}, {esis},
-  v1.15.0 Zenodo, \dodoi{10.5281/zenodo.24287110}
+  v2.0.0 Zenodo, \dodoi{10.5281/zenodo.24899330}
 
 % type=
 \bibitem[{R.~T. Smart {et~al.}(2026{\natexlab{b}})Smart, Parker, \&
   Kankelborg}]{optika}
 Smart, R.~T., Parker, J.~D., \& Kankelborg, C.~C. 2026{\natexlab{b}}, {optika},
-  v3.10.0 Zenodo, \dodoi{10.5281/zenodo.24223871}
+  v3.13.0 Zenodo, \dodoi{10.5281/zenodo.24751752}
 
 % type= article
 \bibitem[{ {SPICE Consortium} {et~al.}(2020){SPICE Consortium}, {Anderson},
