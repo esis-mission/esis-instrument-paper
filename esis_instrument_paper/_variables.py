@@ -379,6 +379,21 @@ def _fixed(value: u.Quantity, decimals: int) -> aastex.NoEscape:
     return aastex.NoEscape(rf"\ensuremath{{{result[1:~0]}}}")
 
 
+def _cycles(frequency: float) -> aastex.NoEscape:
+    """
+    A spatial frequency on the sky, in cycles per arcsecond, to two decimals.
+
+    It is written out rather than set by siunitx, which does not take a cycle
+    for a unit.
+
+    Parameters
+    ----------
+    frequency
+        The spatial frequency, in cycles per arcsecond.
+    """
+    return aastex.NoEscape(rf"\ensuremath{{{frequency:.2f}}}~cycles~arcsec$^{{-1}}$")
+
+
 def _significant(value: u.Quantity, digits: int) -> u.Quantity:
     """A quantity rounded to a number of significant digits."""
     exponent = int(np.floor(np.log10(np.abs(value.value))))
@@ -1013,6 +1028,7 @@ def _optimization() -> list[aastex.Variable]:
     built keeps spans the same four MTFs.
     """
     frequency = _error_budget.frequency()
+    nyquist = _diffraction.frequency_nyquist()
 
     mtf_design = _diffraction.mtf_requirement(as_built=False)
     mtf_as_built = _diffraction.mtf_requirement(as_built=True)
@@ -1042,12 +1058,17 @@ def _optimization() -> list[aastex.Variable]:
             value=aastex.NoEscape(str(_error_budget.mtf_figure_grating)),
         ),
         aastex.Variable(
-            # Written out rather than set by siunitx, which does not take a
-            # cycle for a unit.
             name="mtfFrequency",
-            value=aastex.NoEscape(
-                rf"\ensuremath{{{frequency.value:.2f}}}~cycles~arcsec$^{{-1}}$"
-            ),
+            value=_cycles(frequency.to_value(u.cycle / u.arcsec)),
+        ),
+        aastex.Variable(
+            # the Nyquist frequency of the pixels along the dispersion
+            name="nyquistFrequencyAlong",
+            value=_cycles(nyquist.x.to(1 / u.arcsec).ndarray.value),
+        ),
+        aastex.Variable(
+            name="nyquistFrequencyAcross",
+            value=_cycles(nyquist.y.to(1 / u.arcsec).ndarray.value),
         ),
         aastex.Variable(
             # two decimals, as the old draft compared it with the Rayleigh

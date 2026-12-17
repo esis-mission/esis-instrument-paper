@@ -33,14 +33,16 @@ def mtf() -> aastex.Figure:
     and as built, at the center of the field of view and off axis, along each
     axis of the detector, against the spatial frequency on the sky.
 
-    The dotted line is the spatial frequency of the resolution requirement.
-    See :mod:`esis_instrument_paper._diffraction` for how the functions are
-    computed.
+    The dotted line is the spatial frequency of the resolution requirement,
+    and the dash-dotted line is the Nyquist frequency of the pixels along the
+    axis of the panel. See :mod:`esis_instrument_paper._diffraction` for how
+    the functions are computed.
     """
     axis_field = _diffraction.axis_field
     axis = _diffraction.axis
     num_field = _diffraction.position_field_stop().x.shape[axis_field]
     frequency_requirement = _error_budget.frequency()
+    frequency_nyquist = _diffraction.frequency_nyquist()
 
     fig, axs = plt.subplots(
         nrows=2,
@@ -77,11 +79,19 @@ def mtf() -> aastex.Figure:
                     **kwargs,
                 )
 
-    for ax, name in zip(axs, ("along the dispersion", "across the dispersion")):
+    names = ("along the dispersion", "across the dispersion")
+    for ax, name, component in zip(axs, names, ("x", "y")):
         ax.axvline(
             frequency_requirement.to_value(u.cycle / u.arcsec),
             color="black",
             linestyle="dotted",
+            linewidth=1,
+        )
+        nyquist = getattr(frequency_nyquist, component).to(1 / u.arcsec)
+        ax.axvline(
+            nyquist.ndarray.value,
+            color="black",
+            linestyle="dashdot",
             linewidth=1,
         )
         ax.set_xlim(0, _frequency_max.value)
@@ -111,6 +121,8 @@ The mesh lowers the \MTF\ at the resolution requirement by a factor of \mtfMesh,
 frequencies are where its copies of the image line up again.
 The dotted line marks \mtfFrequency, the spatial frequency of the \angularResolutionRequirement\ resolution
 requirement.
+The dash-dotted line marks the Nyquist frequency of the pixels of the \CCD, \nyquistFrequencyAlong\ along the
+dispersion and \nyquistFrequencyAcross\ across it.
 Only the optics are included: the pixels of the \CCD\ and the diffusion of charge within it are not."""
         )
     )
