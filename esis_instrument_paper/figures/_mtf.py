@@ -33,7 +33,9 @@ def mtf() -> aastex.Figure:
     and as built, at the center of the field of view and off axis, along each
     axis of the detector, against the spatial frequency on the sky.
 
-    The dotted line is the spatial frequency of the resolution requirement.
+    The dotted line is the spatial frequency of the resolution requirement,
+    and the dash-dotted line, labeled in the legend, is the Nyquist frequency
+    of the pixels along the axis of the panel.
     See :mod:`esis_instrument_paper._diffraction` for how the functions are
     computed.
     """
@@ -41,6 +43,7 @@ def mtf() -> aastex.Figure:
     axis = _diffraction.axis
     num_field = _diffraction.position_field_stop().x.shape[axis_field]
     frequency_requirement = _error_budget.frequency()
+    frequency_nyquist = _diffraction.frequency_nyquist()
 
     fig, axs = plt.subplots(
         nrows=2,
@@ -77,12 +80,21 @@ def mtf() -> aastex.Figure:
                     **kwargs,
                 )
 
-    for ax, name in zip(axs, ("along the dispersion", "across the dispersion")):
+    names = ("along the dispersion", "across the dispersion")
+    for ax, name, component in zip(axs, names, ("x", "y")):
         ax.axvline(
             frequency_requirement.to_value(u.cycle / u.arcsec),
             color="black",
             linestyle="dotted",
             linewidth=1,
+        )
+        nyquist = getattr(frequency_nyquist, component).to(1 / u.arcsec)
+        ax.axvline(
+            nyquist.ndarray.value,
+            color="black",
+            linestyle="dashdot",
+            linewidth=1,
+            label="Nyquist",
         )
         ax.set_xlim(0, _frequency_max.value)
         ax.set_ylim(0, 1.02)
