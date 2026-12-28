@@ -36,6 +36,7 @@ __all__ = [
     "channel",
     "field",
     "fraction_field",
+    "frequency_nyquist",
     "frequency_sky",
     "mtf",
     "mtf_mesh",
@@ -401,3 +402,13 @@ def frequency_sky(
         x=(frequency.x / scale.x).to(1 / u.arcsec),
         y=(frequency.y / scale.y).to(1 / u.arcsec),
     )
+
+
+def frequency_nyquist() -> na.Cartesian2dVectorArray:
+    """
+    The Nyquist frequency of the pixels of the detector on the sky, half a
+    cycle per pixel, along each axis of the detector.
+    """
+    instrument = esis.flights.f1.optics.design_single(num_distribution=0)
+    frequency = 1 / (2 * instrument.camera.sensor.width_pixel)
+    return frequency_sky(na.Cartesian2dVectorArray(frequency, frequency))

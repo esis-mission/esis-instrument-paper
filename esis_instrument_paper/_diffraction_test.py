@@ -135,3 +135,14 @@ def test_frequency_sky() -> None:
     expected_y = (1 / (plate_scale.y * u.pix)).to(1 / u.arcsec)
     assert np.allclose(result.x.to(1 / u.arcsec).ndarray, expected_x.ndarray)
     assert np.allclose(result.y.to(1 / u.arcsec).ndarray, expected_y.ndarray)
+
+
+def test_frequency_nyquist() -> None:
+    """The Nyquist frequency is half a cycle per plate scale on the sky."""
+    design = esis.flights.f1.optics.design_single(num_distribution=0)
+    plate_scale = design.system.plate_scale(_diffraction.wavelength)
+    result = _diffraction.frequency_nyquist()
+    expected_x = (1 / (2 * plate_scale.x * u.pix)).to(1 / u.arcsec)
+    expected_y = (1 / (2 * plate_scale.y * u.pix)).to(1 / u.arcsec)
+    assert np.allclose(result.x.to(1 / u.arcsec).ndarray, expected_x.ndarray)
+    assert np.allclose(result.y.to(1 / u.arcsec).ndarray, expected_y.ndarray)
