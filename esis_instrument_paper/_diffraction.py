@@ -40,6 +40,7 @@ __all__ = [
     "frequency_sky",
     "mtf",
     "mtf_mesh",
+    "mtf_nyquist",
     "mtf_requirement",
     "num_image",
     "num_mtf",
@@ -233,6 +234,45 @@ def mtf(as_built: bool, mesh: bool = True) -> na.FunctionArray:
     )
 
 
+def _mtf_at(
+    frequency: na.Cartesian2dVectorArray,
+    as_built: bool,
+    mesh: bool,
+) -> na.Cartesian2dVectorArray:
+    """
+    The MTF of :func:`mtf` at a spatial frequency on the sky along
+    (:math:`x`) and across (:math:`y`) the dispersion, at each of the field
+    angles :func:`field`.
+
+    Each component is interpolated along a cut through zero frequency along
+    the other axis of the detector.
+
+    Parameters
+    ----------
+    frequency
+        The spatial frequency on the sky along each axis, in the units of
+        :func:`frequency_sky`, which count no cycles.
+    as_built
+        Whether to model the channel as built, with the measured figures of
+        its optics, instead of as designed.
+    mesh
+        Whether to include the diffraction by the mesh which supports the
+        filter.
+    """
+    result = mtf(as_built, mesh)
+    frequency_mtf = frequency_sky(result.inputs)
+    components = {}
+    for component, a in zip(("x", "y"), axis):
+        cut = {b: result.shape[b] // 2 for b in axis if b != a}
+        components[component] = na.interp(
+            x=getattr(frequency, component),
+            xp=getattr(frequency_mtf, component)[cut].to(1 / u.arcsec),
+            fp=result.outputs[cut],
+            axis=a,
+        )
+    return na.Cartesian2dVectorArray(**components)
+
+
 def mtf_requirement(as_built: bool, mesh: bool = True) -> na.Cartesian2dVectorArray:
     """
     The MTF of :func:`mtf` at the spatial frequency of the resolution
@@ -251,20 +291,36 @@ def mtf_requirement(as_built: bool, mesh: bool = True) -> na.Cartesian2dVectorAr
         Whether to include the diffraction by the mesh which supports the
         filter.
     """
-    result = mtf(as_built, mesh)
-    frequency = frequency_sky(result.inputs)
     # in the units of `frequency_sky`, which counts no cycles
     requirement = _error_budget.frequency().to_value(u.cycle / u.arcsec) / u.arcsec
-    components = {}
-    for component, a in zip(("x", "y"), axis):
-        cut = {b: result.shape[b] // 2 for b in axis if b != a}
-        components[component] = na.interp(
-            x=requirement,
-            xp=getattr(frequency, component)[cut].to(1 / u.arcsec),
-            fp=result.outputs[cut],
-            axis=a,
-        )
-    return na.Cartesian2dVectorArray(**components)
+    frequency = na.Cartesian2dVectorArray(requirement, requirement)
+    return _mtf_at(frequency, as_built, mesh)
+
+
+def mtf_nyquist(as_built: bool, mesh: bool = True) -> na.Cartesian2dVectorArray:
+    """
+    The MTF of :func:`mtf` at the Nyquist frequency of the pixels,
+    :func:`frequency_nyquist`, along (:math:`x`) and across (:math:`y`) the
+    dispersion, at each of the field angles :func:`field`.
+
+    Each component is interpolated along a cut through zero frequency along
+    the other axis of the detector.
+
+    Parameters
+    ----------
+    as_built
+        Whether to model the channel as built, with the measured figures of
+        its optics, instead of as designed.
+    mesh
+        Whether to include the diffraction by the mesh which supports the
+        filter.
+    """
+    frequency = frequency_nyquist()
+    frequency = na.Cartesian2dVectorArray(
+        x=frequency.x.to(1 / u.arcsec),
+        y=frequency.y.to(1 / u.arcsec),
+    )
+    return _mtf_at(frequency, as_built, mesh)
 
 
 def mtf_mesh() -> float:
