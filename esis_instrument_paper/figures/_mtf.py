@@ -34,8 +34,10 @@ def mtf() -> aastex.Figure:
     axis of the detector, against the spatial frequency on the sky.
 
     The dotted line is the spatial frequency of the resolution requirement,
-    and the dash-dotted line, labeled in the legend, is the Nyquist frequency
-    of the pixels along the axis of the panel.
+    and the dash-dotted line is the Nyquist frequency of the pixels along the
+    axis of the panel.
+    The legend of the top panel names the curves, and the legend of the bottom
+    panel names the two lines.
     See :mod:`esis_instrument_paper._diffraction` for how the functions are
     computed.
     """
@@ -80,17 +82,19 @@ def mtf() -> aastex.Figure:
                     **kwargs,
                 )
 
+    curves, _ = axs[0].get_legend_handles_labels()
+
     names = ("along the dispersion", "across the dispersion")
     for ax, name, component in zip(axs, names, ("x", "y")):
-        ax.axvline(
+        requirement = ax.axvline(
             frequency_requirement.to_value(u.cycle / u.arcsec),
             color="black",
             linestyle="dotted",
             linewidth=1,
+            label="requirement",
         )
-        nyquist = getattr(frequency_nyquist, component).to(1 / u.arcsec)
-        ax.axvline(
-            nyquist.ndarray.value,
+        nyquist = ax.axvline(
+            getattr(frequency_nyquist, component).to(1 / u.arcsec).ndarray.value,
             color="black",
             linestyle="dashdot",
             linewidth=1,
@@ -101,7 +105,11 @@ def mtf() -> aastex.Figure:
         ax.set_ylabel("MTF")
         ax.set_title(name)
     axs[-1].set_xlabel("spatial frequency (cycles arcsec$^{-1}$)")
-    axs[0].legend(fontsize="x-small", loc="upper right")
+    axs[0].legend(handles=curves, fontsize="x-small", loc="upper right")
+    # the lines of the bottom panel stand for those of both panels
+    axs[-1].legend(
+        handles=[requirement, nyquist], fontsize="x-small", loc="upper right"
+    )
 
     angle = _diffraction.field(as_built=False)[{axis_field: 1}]
     x = na.value(angle.x).ndarray
