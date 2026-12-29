@@ -203,7 +203,13 @@ The measured maps leave out the structure of the figures finer than \primaryFigu
 and \gratingFigurePeriodCutoff\ on the grating, which is mostly the error of the interferometer
 (Figures~\ref{fig:primaryFigure} and~\ref{fig:gratingFigure}), so the model leaves it out too.
 Its rays, about \primaryRaySpacing\ apart on the primary mirror, finely sample the structure the maps keep.
-These values include only the optics, not the \CCD\ or the pointing terms of Table~\ref{table:errorBudget}."""
+These values include only the optics, not the \CCD\ or the pointing terms of Table~\ref{table:errorBudget}.
+
+The Nyquist frequency of the pixels of the \CCD, \nyquistFrequencyAlong\ along the dispersion and
+\nyquistFrequencyAcross\ across it, is above \mtfFrequency, so the pixels sample the image finely enough for the
+resolution requirement.
+The \MTF\ of the optics as built is still at least \mtfNyquistAsBuilt\ at the Nyquist frequency, however, and reaches
+zero only far above it (Figure~\ref{fig:mtf}), so the pixels undersample the image that the optics form."""
     )
     subsection_optimization.append(esis_instrument_paper.figures.psf_diffraction())
     subsection_optimization.append(esis_instrument_paper.figures.mtf())

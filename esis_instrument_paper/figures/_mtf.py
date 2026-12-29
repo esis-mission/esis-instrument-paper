@@ -129,8 +129,8 @@ power of the whole beam, so that the light which the mesh of the filter diffract
 beyond the grid lowers the \MTF.
 The mesh lowers the \MTF\ at the resolution requirement by a factor of \mtfMesh, and the small peaks at higher
 frequencies are where its copies of the image line up again.
-The dotted line marks \mtfFrequency, the spatial frequency of the \angularResolutionRequirement\ resolution
-requirement.
+The vertical lines mark \mtfFrequency, the spatial frequency of the \angularResolutionRequirement\ resolution
+requirement, and the Nyquist frequency of the pixels of the \CCD\ along the axis of each panel.
 Only the optics are included: the pixels of the \CCD\ and the diffusion of charge within it are not."""
         )
     )

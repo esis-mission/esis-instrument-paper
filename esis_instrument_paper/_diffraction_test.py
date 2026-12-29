@@ -122,6 +122,21 @@ def test_mtf_requirement_figure_error() -> None:
     assert np.all((as_built.y < design.y).ndarray)
 
 
+@pytest.mark.parametrize("as_built", [False, True])
+def test_mtf_nyquist(as_built: bool) -> None:
+    """
+    The MTF at the Nyquist frequency of the pixels, which is above the
+    resolution requirement, is lower than at the requirement but well above
+    zero, along and across the dispersion, at every field angle.
+    """
+    nyquist = _diffraction.mtf_nyquist(as_built)
+    requirement = _diffraction.mtf_requirement(as_built)
+    for component in ("x", "y"):
+        n = getattr(nyquist, component)
+        r = getattr(requirement, component)
+        assert np.all(((0.2 < n) & (n < r)).ndarray)
+
+
 def test_frequency_sky() -> None:
     """
     The spatial frequency of one cycle per pixel on the detector is one cycle
