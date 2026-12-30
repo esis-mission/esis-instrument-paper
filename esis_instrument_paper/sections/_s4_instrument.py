@@ -378,10 +378,11 @@ The signal requirement in Table~\ref{table:scireq} is met by stacking exposures.
 Good quality images ($\sim$\goodImageCounts\ counts) in active regions can be obtained by stacking
 \activeRegionStackLength\ worth of exposures.
 This cadence is shorter than the typical lifetime of an explosive event
-(Section~\ref{subsec:MagneticReconnectionEvents}), so it is sufficient to observe explosive events, but will not resolve
-torsional Alfv\'en waves described in Section~\ref{subsec:EnergyTransfer}.
-However, by stacking multiple \detectorExposureLength\ exposures, sufficient \SNR\ \emph{and} temporal resolution of
-torsional Alfv\'en wave oscillations can be obtained.""")
+(Section~\ref{subsec:MagneticReconnectionEvents}), so it is sufficient to observe explosive events, but it is longer
+than the cadence of \cadenceRequirement\ required to resolve the torsional Alfv\'en waves described in
+Section~\ref{subsec:EnergyTransfer} (Table~\ref{table:scireq}).
+Those waves must instead be followed in single \detectorExposureLength\ exposures, which meet the required cadence at
+the lower \SNR\ of a single exposure (Table~\ref{table:counts}).""")
     subsection_sensitivity.append(esis_instrument_paper.tables.counts())
     result.append(subsection_sensitivity)
 
