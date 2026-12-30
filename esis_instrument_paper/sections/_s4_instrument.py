@@ -184,8 +184,15 @@ Below, we check this against a model of the instrument as built.""")
     subsection_optimization.append(
         r"""
 The error budget treats most terms as Gaussian blurs, and the figures of the optics as allocations.
-To check the optics without these approximations, we computed the \PSF\ of channel~1 at \OV\ including diffraction, as
+To check the optics without these approximations, we computed the \PSF\ of a channel at \OV\ including diffraction, as
 designed and as built with the measured figures of the primary mirror and grating (Figure~\ref{fig:psfDiffraction}).
+The \numChannelsWords\ channels share one design, but each has its own grating and its own sector of the octagonal
+primary mirror, and which way the primary mirror was turned about its axis in flight is not known.
+We therefore modeled as built the channel whose measured figures are the least favorable, channel~\channelAsBuilt\ with
+the map of the primary mirror placed as it was measured (Figure~\ref{fig:primaryFigure}).
+Its grating has the largest slope error of the \numChannelsWords, \gratingSlopeErrorMax, and its beam falls on the
+sector of the primary mirror with the largest slope error of the eight, \primarySectorSlopeErrorMax, which is larger
+than that of the whole clear aperture (Table~\ref{table:error}).
 These \PSFs\ also include the diffraction by the mesh which supports the filter (Section~\ref{subsec:CoatingsandFilters}).
 The mesh acts as a crossed transmission grating: of the light which passes the filter, it diffracts
 \filterMeshDiffractedFraction\ out of the zeroth order, into faint copies of the image \filterMeshOrderSpacing\ apart
@@ -197,8 +204,9 @@ At \mtfFrequency, the \MTF\ is at least \mtfDiffractionDesign\ as designed and \
 and across the dispersion, at both points of the \FOV\ in Figure~\ref{fig:psfDiffraction}.
 The mesh alone lowers it by a factor of \mtfMesh, its term in Table~\ref{table:errorBudget}.
 The model as built keeps between \mtfRatioAsBuiltMin\ and \mtfRatioAsBuiltMax\ of the \MTF\ as designed, more than the
-\mtfFigureAllocated\ that the error budget allocates to the figures of the primary mirror and grating together, so the
-optics as built cost less than their allocation despite the slope error of the primary mirror.
+\mtfFigureAllocated\ that the error budget allocates to the figures of the primary mirror and grating together, so
+even in this channel the optics as built cost less than their allocation, despite the slope error of the primary
+mirror.
 The measured maps leave out the structure of the figures finer than \primaryFigurePeriodCutoff\ on the primary mirror
 and \gratingFigurePeriodCutoff\ on the grating, which is mostly the error of the interferometer
 (Figures~\ref{fig:primaryFigure} and~\ref{fig:gratingFigure}), so the model leaves it out too.

@@ -8,9 +8,77 @@ from esis_instrument_paper import _diffraction, _error_budget
 
 
 def test_channel() -> None:
-    """The channel as built is the channel the design models."""
-    design = esis.flights.f1.optics.design_single(num_distribution=0)
-    assert design.camera.channel == _diffraction.channel
+    """
+    The channel as built is the least favorable of the four: its grating has
+    the largest slope error, and its beam falls on the sector of the primary
+    mirror with the largest slope error.
+    """
+    instrument = esis.flights.f1.optics.as_built(num_distribution=0)
+    slope_grating = instrument.grating.slope_error
+    worst = np.argmax(slope_grating, axis=instrument.axis_channel)
+    assert instrument.camera.channel[worst].ndarray == _diffraction.channel
+
+    axis_sector = _diffraction.axis_sector
+    slope_sector = _diffraction.slope_error_sector()
+    worst = np.argmax(slope_sector, axis=axis_sector)
+    assert _diffraction.sector()[axis_sector].ndarray == worst[axis_sector].ndarray
+
+
+def test_slope_error_sector() -> None:
+    """
+    The slope errors of the eight sectors of the primary mirror lie on either
+    side of the slope error of its whole clear aperture.
+    """
+    instrument = esis.flights.f1.optics.as_built(num_distribution=0)
+    whole = instrument.primary_mirror.slope_error
+    result = _diffraction.slope_error_sector()
+    assert result.shape == {_diffraction.axis_sector: 8}
+    assert result.min().ndarray < whole.ndarray < result.max().ndarray
+
+
+def test_sector() -> None:
+    """
+    The beam of the channel as built falls on the sector of the primary
+    mirror across the optic axis from its grating.
+    """
+    instrument = _diffraction._instrument(as_built=True)
+    radius = instrument.primary_mirror.surface.aperture.radius / 2
+    azimuth = instrument.grating.azimuth + 180 * u.deg
+    position = na.Cartesian3dVectorArray(
+        x=radius * np.cos(azimuth),
+        y=radius * np.sin(azimuth),
+        z=0 * radius,
+    )
+    axis_sector = _diffraction.axis_sector
+    expected = np.argmax(_diffraction._sectors()(position), axis=axis_sector)
+    result = _diffraction.sector()
+    assert result[axis_sector].ndarray == expected[axis_sector].ndarray
+
+
+def test_position_field_stop() -> None:
+    """
+    The point off axis is at the same radius on the field stop in either
+    model, toward a corner of the octagon, and the two corners are as far
+    apart about the optic axis as the gratings of the two models are.
+    """
+    angle = {}
+    radius = {}
+    for as_built in (False, True):
+        position = _diffraction.position_field_stop(as_built)
+        position = position[{_diffraction.axis_field: 1}]
+        angle[as_built] = np.arctan2(position.y, position.x).to(u.deg).ndarray
+        radius[as_built] = position.length.to(u.mm).ndarray
+        # the corners of the octagon are every eighth of a turn from -90 degrees
+        eighths = ((angle[as_built] + 90 * u.deg) / (45 * u.deg)).to_value(u.one)
+        assert np.isclose(eighths, np.round(eighths))
+    assert np.isclose(radius[True], radius[False])
+
+    azimuth = {
+        as_built: _diffraction._instrument(as_built).grating.azimuth.ndarray
+        for as_built in (False, True)
+    }
+    turn = (angle[True] - angle[False]) - (azimuth[True] - azimuth[False])
+    assert np.isclose(np.cos(turn), 1)
 
 
 @pytest.mark.parametrize("as_built", [False, True])
@@ -21,7 +89,7 @@ def test_field(as_built: bool) -> None:
     """
     angle = _diffraction.field(as_built=as_built)
     position = _diffraction._position(as_built, angle).to(u.mm)
-    expected = _diffraction.position_field_stop().to(u.mm)
+    expected = _diffraction.position_field_stop(as_built).to(u.mm)
     assert np.allclose(position.x.ndarray.value, expected.x.ndarray.value, atol=1e-5)
     assert np.allclose(position.y.ndarray.value, expected.y.ndarray.value, atol=1e-5)
 
@@ -134,7 +202,7 @@ def test_mtf_nyquist(as_built: bool) -> None:
     for component in ("x", "y"):
         n = getattr(nyquist, component)
         r = getattr(requirement, component)
-        assert np.all(((0.2 < n) & (n < r)).ndarray)
+        assert np.all(((0.15 < n) & (n < r)).ndarray)
 
 
 def test_frequency_sky() -> None:

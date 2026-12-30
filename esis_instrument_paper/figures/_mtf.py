@@ -43,7 +43,7 @@ def mtf() -> aastex.Figure:
     """
     axis_field = _diffraction.axis_field
     axis = _diffraction.axis
-    num_field = _diffraction.position_field_stop().x.shape[axis_field]
+    num_field = _diffraction.field(as_built=False).shape[axis_field]
     frequency_requirement = _error_budget.frequency()
     frequency_nyquist = _diffraction.frequency_nyquist()
 

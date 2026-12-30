@@ -1026,6 +1026,11 @@ def _optimization() -> list[aastex.Variable]:
     across the dispersion and at either field angle, rounded down, so that
     the prose can say "at least". The fraction of it which the channel as
     built keeps spans the same four MTFs.
+
+    The channel as built is the least favorable of the four, and the two
+    slope errors are what makes it so: that of its grating, the largest of
+    the four, and that of the sector of the primary mirror under its beam,
+    the largest of the eight.
     """
     frequency = _error_budget.frequency()
     nyquist = _diffraction.frequency_nyquist()
@@ -1035,6 +1040,11 @@ def _optimization() -> list[aastex.Variable]:
     mtf_as_built = _diffraction.mtf_requirement(as_built=True)
     ratio_as_built = mtf_as_built / mtf_design
     ratio_as_built = np.stack([ratio_as_built.x.ndarray, ratio_as_built.y.ndarray])
+
+    # the figures which make the channel as built the least favorable
+    as_built = esis.flights.f1.optics.as_built(num_distribution=0)
+    slope_grating = as_built.grating.slope_error.max().ndarray
+    slope_sector = _diffraction.slope_error_sector().max().ndarray
 
     # the rays of the point-spread function across the beam on the primary
     spacing_rays = _error_budget.width_beam() / _diffraction.num_pupil
@@ -1090,6 +1100,19 @@ def _optimization() -> list[aastex.Variable]:
         aastex.Variable(
             name="mtfDiffractionDesign",
             value=_floor(np.minimum(mtf_design.x.min(), mtf_design.y.min())),
+        ),
+        aastex.Variable(
+            # the channel whose optics as built are modeled
+            name="channelAsBuilt",
+            value=_diffraction.channel,
+        ),
+        aastex.Variable(
+            name="gratingSlopeErrorMax",
+            value=_significant(slope_grating.to(u.urad), 2),
+        ),
+        aastex.Variable(
+            name="primarySectorSlopeErrorMax",
+            value=_significant(slope_sector.to(u.urad), 2),
         ),
         aastex.Variable(
             name="mtfDiffractionAsBuilt",

@@ -11,6 +11,9 @@ detector with the Rayleigh-Sommerfeld diffraction integral, then spreads the
 image into the diffraction orders of the mesh which supports the filter. The
 channel as built carries the measured figures of its primary mirror and
 grating in the optical path of its rays.
+
+The four channels share one design, so the channel as designed is any of them,
+and the channel as built is :data:`channel`, the least favorable of the four.
 """
 
 import functools
@@ -33,6 +36,7 @@ __all__ = [
     "angle_corner",
     "axis",
     "axis_field",
+    "axis_sector",
     "channel",
     "field",
     "fraction_field",
@@ -47,6 +51,8 @@ __all__ = [
     "num_pupil",
     "position_field_stop",
     "psf",
+    "sector",
+    "slope_error_sector",
     "system",
     "wavelength",
     "width_image",
@@ -56,11 +62,23 @@ __all__ = [
 wavelength = esis.flights.f1.spectrum.O_V.wavelength
 """The wavelength of the line the instrument was designed around."""
 
-channel = 1
+channel = 4
 """
-The channel whose optics as built are modeled, the same channel that
-:func:`esis.flights.f1.optics.design_single` models as designed.
+The channel whose optics as built are modeled.
+
+Which way the primary mirror was turned about its axis in flight is not
+known, so this is the least favorable of the four channels with the map of
+the primary mirror placed as it was stored: its grating has the largest slope
+error of the four, and its beam falls on :func:`sector`, the sector of the
+primary mirror with the largest slope error, :func:`slope_error_sector`.
+
+The four channels share one design, which
+:func:`esis.flights.f1.optics.design_single` models, turned about the optic
+axis so that the channel disperses along :math:`x`.
 """
+
+axis_sector = "sector"
+"""The logical axis of the eight sectors of the primary mirror."""
 
 axis_field = "field_psf"
 """The logical axis of the field angles of the point-spread functions."""
@@ -74,10 +92,12 @@ The Huygens point-spread function leaves out diffraction by the field stop,
 which is accurate away from its edges.
 """
 
-angle_corner = -90 * u.deg
+angle_corner = -112.5 * u.deg
 """
 The direction of the corner of the octagonal field stop toward which the
-point off axis lies, in the frame of the field stop.
+point off axis lies, in the frame of the field stop, measured from the
+azimuth of the grating of the channel, so that it is the same corner of the
+field of view of the channel as designed and as built.
 
 Of the points :data:`fraction_field` of the way out around the field of view,
 the MTF of the channel as built at the spatial frequency of the resolution
@@ -95,15 +115,15 @@ The grid of rays aliases the image at several hundred microns from it, far
 outside either grid of positions on the detector.
 """
 
-width_image = 80 * u.um
+width_image = 100 * u.um
 """
 The width of the grid of positions on which the image is drawn.
 
 The grid is centered on where the rays land, and the measured figures move
-the image of the channel as built about half a pixel from there.
+the image of the channel as built about a pixel from there.
 """
 
-num_image = 161
+num_image = 201
 """The number of positions along each axis of the grid the image is drawn on."""
 
 width_mtf = 600 * u.um
@@ -149,9 +169,10 @@ def _cache(function: "Callable[_P, _T]") -> "Callable[_P, _T]":
 
 
 @_cache
-def system(as_built: bool) -> optika.systems.SequentialSystem:
+def _instrument(as_built: bool) -> esis.optics.Instrument:
     """
-    The optical system of :data:`channel`, as designed or as built.
+    A single channel of the instrument: the design which the four channels
+    share, or :data:`channel` as built.
 
     Parameters
     ----------
@@ -160,11 +181,26 @@ def system(as_built: bool) -> optika.systems.SequentialSystem:
         its optics, instead of as designed.
     """
     if not as_built:
-        return esis.flights.f1.optics.design_single(num_distribution=0).system
+        return esis.flights.f1.optics.design_single(num_distribution=0)
     instrument = esis.flights.f1.optics.as_built(num_distribution=0)
     channels = na.as_named_array(instrument.camera.channel).ndarray
     index = list(channels).index(channel)
-    return instrument[{instrument.axis_channel: index}].system
+    return instrument[{instrument.axis_channel: index}]
+
+
+@_cache
+def system(as_built: bool) -> optika.systems.SequentialSystem:
+    """
+    The optical system of a channel as designed, or of :data:`channel` as
+    built.
+
+    Parameters
+    ----------
+    as_built
+        Whether to model the channel as built, with the measured figures of
+        its optics, instead of as designed.
+    """
+    return _instrument(as_built).system
 
 
 @_cache
@@ -338,18 +374,27 @@ def mtf_mesh() -> float:
     return float((with_mesh / without_mesh).mean().ndarray)
 
 
-def position_field_stop() -> na.Cartesian2dVectorArray:
+def position_field_stop(as_built: bool) -> na.Cartesian2dVectorArray:
     """
     The positions on the field stop, in its own frame, of the points whose
     point-spread functions are computed: its center, and the point
     :data:`fraction_field` of the way to its corner :data:`angle_corner`.
+
+    The corner is measured from the azimuth of the grating of the channel,
+    which the channel as designed and :data:`channel` as built do not share.
+
+    Parameters
+    ----------
+    as_built
+        Whether to use the channel as built instead of as designed.
     """
-    stop = system(as_built=False).surfaces_all[_index_field_stop(as_built=False)]
+    stop = system(as_built).surfaces_all[_index_field_stop(as_built)]
     radius = stop.aperture.radius
     r = na.ScalarArray(np.array([0, fraction_field]), axes=axis_field) * radius
+    angle = _instrument(as_built).grating.azimuth + angle_corner
     return na.Cartesian2dVectorArray(
-        x=r * np.cos(angle_corner),
-        y=r * np.sin(angle_corner),
+        x=r * np.cos(angle),
+        y=r * np.sin(angle),
     )
 
 
@@ -370,10 +415,11 @@ def _index_field_stop(as_built: bool) -> int:
 def _position(
     as_built: bool,
     angle: na.AbstractCartesian2dVectorArray,
+    index: None | int = None,
 ) -> na.Cartesian2dVectorArray:
     """
-    Where the chief ray of each field angle lands on the field stop, in its
-    own frame.
+    Where the chief ray of each field angle lands on a surface, in the frame
+    of the surface.
 
     Parameters
     ----------
@@ -381,8 +427,13 @@ def _position(
         Whether to use the channel as built instead of as designed.
     angle
         The field angles on the sky.
+    index
+        The index of the surface among all the surfaces of :func:`system`,
+        the object included.
+        If :obj:`None` (the default), the surface is the field stop.
     """
-    index = _index_field_stop(as_built)
+    if index is None:
+        index = _index_field_stop(as_built)
     axis_surface = "_surface"
     raytrace = system(as_built).raytrace(
         wavelength=wavelength,
@@ -392,10 +443,60 @@ def _position(
         normalized_field=False,
     )
     rays = raytrace.outputs[{axis_surface: index}]
-    stop = system(as_built).surfaces_all[index]
-    if stop.transformation is not None:
-        rays = stop.transformation.inverse(rays)
+    surface = system(as_built).surfaces_all[index]
+    if surface.transformation is not None:
+        rays = surface.transformation.inverse(rays)
     return rays.position.xy
+
+
+def _sectors() -> optika.apertures.PolygonalAperture:
+    """
+    The eight sectors of the clear aperture of the primary mirror, along
+    :data:`axis_sector`: the triangles between the center of the mirror and
+    each side of the octagon, in the frame of the mirror.
+    """
+    primary = esis.flights.f1.optics.as_built(num_distribution=0).primary_mirror
+    vertices = primary.surface.aperture.vertices
+    (axis_vertex,) = vertices.shape
+    num = vertices.shape[axis_vertex]
+    index = na.arange(0, num, axis=axis_sector)
+    first = vertices[{axis_vertex: index}]
+    second = vertices[{axis_vertex: (index + 1) % num}]
+    return optika.apertures.PolygonalAperture(
+        vertices=na.stack([0 * first, first, second], axis=axis_vertex),
+    )
+
+
+@_cache
+def slope_error_sector() -> na.ScalarArray:
+    """
+    The slope error of the measured figure of the primary mirror over each of
+    the eight sectors of its clear aperture, along :data:`axis_sector`, with
+    the step and the kernel of its specification.
+
+    Each sector is the triangle between the center of the mirror and one side
+    of the octagon, and the beam of a channel falls within one of them.
+    """
+    primary = esis.flights.f1.optics.as_built(num_distribution=0).primary_mirror
+    return primary.sag.slope_error(_sectors())
+
+
+def sector() -> dict[str, na.AbstractScalar]:
+    """
+    The index, along :data:`axis_sector`, of the sector of the primary mirror
+    on which the beam of :data:`channel` as built falls: the sector which the
+    chief ray of the center of its field of view strikes.
+    """
+    name = _instrument(as_built=True).primary_mirror.surface.name
+    surfaces = system(as_built=True).surfaces_all
+    index = next(i for i, s in enumerate(surfaces) if s.name == name)
+    position = _position(
+        as_built=True,
+        angle=field(as_built=True)[{axis_field: 0}],
+        index=index,
+    )
+    position = na.Cartesian3dVectorArray(position.x, position.y, 0 * position.x)
+    return np.argmax(_sectors()(position), axis=axis_sector)
 
 
 @_cache
@@ -407,15 +508,16 @@ def field(as_built: bool) -> na.Cartesian2dVectorArray:
     The two models do not share a frame on the sky: the design is turned
     about the optic axis so that the channel disperses along :math:`x`, and
     the channel as built is not, so the same angle on the sky lands at
-    different places on the field stop. Each angle is found by Newton's
-    method, from where nearby angles land.
+    different places on the field stop, and the same corner of the field of
+    view of a channel is at different places on it too. Each angle is found
+    by Newton's method, from where nearby angles land.
 
     Parameters
     ----------
     as_built
         Whether to use the channel as built instead of as designed.
     """
-    target = position_field_stop()
+    target = position_field_stop(as_built)
     step = 0.01 * u.deg
     zero = 0 * u.deg
     angle = na.Cartesian2dVectorArray(zero, zero)

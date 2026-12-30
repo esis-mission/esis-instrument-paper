@@ -39,7 +39,7 @@ def psf_diffraction() -> aastex.Figure:
     """
     axis_field = _diffraction.axis_field
     axis = _diffraction.axis
-    num_field = _diffraction.position_field_stop().x.shape[axis_field]
+    num_field = _diffraction.field(as_built=False).shape[axis_field]
     pixel = _diffraction.system(as_built=False).sensor.width_pixel.to_value(u.um)
     half_width = _half_width.to_value(u.um)
     norm = matplotlib.colors.LogNorm(vmin=_floor, vmax=1)
@@ -103,13 +103,14 @@ def psf_diffraction() -> aastex.Figure:
     result = aastex.Figure("fig:psfDiffraction", position="!htb")
     result.add_fig(fig, width=None, dpi=_dpi)
     result.add_caption(aastex.NoEscape(rf"""
-\PSFs\ of channel~1 at \OV, including diffraction, as designed (top) and as built (bottom), at the center of the
+\PSFs\ of a channel at \OV, including diffraction, as designed (top) and as built (bottom), at the center of the
 \FOV\ (left) and at $({x:.1f}', {y:.1f}')$ (right), {fraction} tenths of the way from the center of the \FOV\ to the
 corner toward which the \MTF\ of the channel as built at the resolution requirement is lowest.
 Each \PSF\ was computed by tracing a regular grid of ${num_pupil} \times {num_pupil}$ rays across the beam, keeping
 track of the optical path of each ray, and propagating the wavefield on the last surface before the \CCD\ to the \CCD\
 with the Rayleigh-Sommerfeld diffraction integral.
-The model as built carries the measured figures of its primary mirror and grating
+The model as built is of channel~\channelAsBuilt, whose measured figures are the least favorable
+(Section~\ref{{subsec:OptimizationandTolerancing}}), and carries the figures of its primary mirror and grating
 (Figures~\ref{{fig:primaryFigure}} and~\ref{{fig:gratingFigure}}) in the optical path of its rays.
 Both models include the diffraction by the mesh which supports the filter
 (Section~\ref{{subsec:OptimizationandTolerancing}}), which diffracts \filterMeshDiffractedFraction\ of the light into
