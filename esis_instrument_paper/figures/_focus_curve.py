@@ -11,13 +11,14 @@ import numpy as np
 import utu
 
 import esis_instrument_paper
+from esis_instrument_paper import _grids
 
 __all__ = [
     "focus_curve",
 ]
 
 num_pupil = 11
-"""The number of positions along each axis of the pupil, as in the old draft."""
+"""The number of rays along each axis of the pupil, as in the old draft."""
 
 num_defocus = 51
 """The number of positions of the detector, as in the old draft."""
@@ -74,16 +75,11 @@ def focus_curve() -> aastex.Figure:
             ),
         ),
     )
-    pupil = na.Cartesian2dVectorLinearSpace(
-        start=-1,
-        stop=1,
-        axis=na.Cartesian2dVectorArray("pupil_x", "pupil_y"),
-        num=num_pupil,
-    )
+    # one ray is traced at the center of each cell of the pupil
     radius = moved.radius_spot(
         wavelength=wavelength,
         field=na.Cartesian2dVectorArray(0, 0),
-        pupil=pupil,
+        pupil=_grids.vertices("pupil", num_pupil),
     )
     radius = (radius / sensor.width_pixel * u.pix).to(u.pix)
 

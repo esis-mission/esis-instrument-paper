@@ -30,7 +30,7 @@ import esis
 import named_arrays as na
 import numpy as np
 
-from esis_instrument_paper import _diffraction
+from esis_instrument_paper import _diffraction, _grids
 
 __all__ = [
     "Term",
@@ -197,14 +197,12 @@ def _field() -> na.Cartesian2dVectorLinearSpace:
 
 
 def _pupil() -> na.Cartesian2dVectorLinearSpace:
-    """The positions on the pupil of the rays traced for each spot, normalized."""
-    return na.Cartesian2dVectorLinearSpace(
-        start=-1,
-        stop=1,
-        axis=na.Cartesian2dVectorArray("pupil_x", "pupil_y"),
-        num=_num_pupil,
-        centers=True,
-    )
+    """
+    The vertices of the cells of the pupil, normalized.
+
+    One ray is traced for each spot at the center of each cell.
+    """
+    return _grids.vertices("pupil", _num_pupil)
 
 
 def _radius(instrument: esis.optics.Instrument) -> u.Quantity:

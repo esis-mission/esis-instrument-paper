@@ -9,6 +9,7 @@ import numpy as np
 import utu
 
 import esis_instrument_paper
+from esis_instrument_paper import _grids
 
 __all__ = [
     "num_lines",
@@ -22,12 +23,12 @@ num_field = 15
 """The number of field positions along each axis of the field of view."""
 
 num_pupil = 15
-"""The number of positions along each axis of the pupil, for each spot."""
+"""The number of rays along each axis of the pupil, for each spot."""
 
 _seed = 0
 """
-The seed of the stratified random grid of positions on the pupil, so that the
-figure is the same every time it is made.
+The seed of the random position of each ray within its cell of the pupil, so
+that the figure is the same every time it is made.
 """
 
 _height = 2.5
@@ -80,18 +81,14 @@ def spot_size() -> aastex.FigureStar:
         axis=na.Cartesian2dVectorArray(*axis_field),
         num=num_field + 1,
     )
-    pupil = na.Cartesian2dVectorStratifiedRandomSpace(
-        start=-1,
-        stop=1,
-        axis=na.Cartesian2dVectorArray("pupil_x", "pupil_y"),
-        num=num_pupil,
-        seed=_seed,
-    )
 
+    # one ray is traced at a random position within each cell of the pupil,
+    # drawn afresh for each line and each position in the field
     radius = system.radius_spot(
         wavelength=wavelength,
         field=centers,
-        pupil=pupil,
+        pupil=_grids.vertices("pupil", num_pupil),
+        seed=_seed,
     )
     radius = (radius / sensor.width_pixel * u.pix).to(u.pix)
 
