@@ -289,9 +289,13 @@ suppressed (Figure~\ref{fig:gratingEfficiencyVsAngle}), and its efficiency is ne
 from its edges (Figure~\ref{fig:gratingEfficiencyVsPosition}).
 Figure~\ref{fig:gratingMultilayerSchematic} shows a schematic of the coating, which consists of
 \gratingCoatingNumLayersWords\ layer pairs of \SiC\ and \Mg.
-The \Al\ layers are deposited adjacent to each \Mg\ layer to mitigate corrosion.
-\roy{As Charles mentioned, this doesn't make sense.
-Why can it go \SiCShort\ to \MgShort, but not \MgShort\ to \SiCShort?}
+\Mg\ corrodes in air, and in a \Mg/\SiC\ multilayer the corrosion enters from the top surface, through defects in the
+top \SiC\ layer, and attacks the \Mg\ beneath it~\citep{Soufli_2012}.
+The \Al\ layer between the top \SiC\ layer and the \Mg\ below it is a barrier against this corrosion: such a layer mixes
+with the \Mg\ into a partly amorphous layer, which humidity penetrates less easily~\citep{Soufli_2012}.
+The \Al\ layer on the substrate protects the coating from contamination on the substrate~\citep{FernandezPerea_2012}.
+\roy{Ask Eric whether the \SI{1}{\nano\meter} \AlShort\ layer repeats in every period, as the schematic shows it, and
+what it is for.}
 
 The maximum reflectance for the coating alone in the nominal instrument passband is $\sim$\gratingWitnessEfficiency\ in
 the upper panel of Figure~\ref{fig:componentEfficiencyVsWavelength}, measured from witness samples coated at the same time as the diffraction gratings.
