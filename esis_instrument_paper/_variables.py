@@ -1,4 +1,5 @@
 import collections.abc
+import inspect
 
 import aastex
 import astropy.constants
@@ -12,7 +13,7 @@ import optika
 import pylatex
 
 import esis_instrument_paper
-from esis_instrument_paper import _alignment, _error_budget
+from esis_instrument_paper import _alignment, _diffraction, _error_budget
 
 __all__ = [
     "variables",
@@ -271,6 +272,7 @@ def variables() -> list[aastex.Variable]:
         *_abstract(),
         *_energy_transfer(),
         *_optics(),
+        *_figures(),
         *_optimization(),
         *_coatings(),
         *_sensitivity(),
@@ -377,10 +379,31 @@ def _fixed(value: u.Quantity, decimals: int) -> aastex.NoEscape:
     return aastex.NoEscape(rf"\ensuremath{{{result[1:~0]}}}")
 
 
+def _cycles(frequency: float) -> aastex.NoEscape:
+    """
+    A spatial frequency on the sky, in cycles per arcsecond, to two decimals.
+
+    It is written out rather than set by siunitx, which does not take a cycle
+    for a unit.
+
+    Parameters
+    ----------
+    frequency
+        The spatial frequency, in cycles per arcsecond.
+    """
+    return aastex.NoEscape(rf"\ensuremath{{{frequency:.2f}}}~cycles~arcsec$^{{-1}}$")
+
+
 def _significant(value: u.Quantity, digits: int) -> u.Quantity:
     """A quantity rounded to a number of significant digits."""
     exponent = int(np.floor(np.log10(np.abs(value.value))))
     return value.round(digits - 1 - exponent)
+
+
+def _floor(value: na.AbstractScalar) -> aastex.NoEscape:
+    """A number rounded down to two decimals, written with both."""
+    value = float(na.as_named_array(value).ndarray)
+    return aastex.NoEscape(f"{np.floor(value * 100) / 100:.2f}")
 
 
 def _percent(fraction: na.AbstractScalar, decimals: int = 0) -> u.Quantity:
@@ -486,7 +509,7 @@ def _optics() -> list[aastex.Variable]:
     the design parameters.
 
     Each design parameter is taken from a single channel as designed, and its
-    measured counterpart, where there is one, from the instrument that flew.
+    counterpart as flown, where there is one, from the instrument that flew.
     Efficiencies are at the O V line, at normal incidence.
     """
     f1 = esis.flights.f1
@@ -517,13 +540,12 @@ def _optics() -> list[aastex.Variable]:
     spacing = grating.rulings.spacing.coefficients
     spacing_measured = as_built.grating.rulings.spacing.coefficients
 
-    # A flight grating itself, coating and grooves together, in first order.
-    efficiency = f1.optics.gratings.efficiencies.efficiency_vs_wavelength()
-    efficiency_grating = na.interp(
-        x=wavelength,
-        xp=efficiency.inputs.wavelength,
-        fp=efficiency.outputs,
-    )
+    # A flight grating as it flew, in first order: its coating with the oxide
+    # grown by the flight, and its grooves, which are inferred from the
+    # measured efficiency of one of them.
+    efficiency_grating = _reflectance(
+        as_built.grating.material, wavelength, normal
+    ) * _grooves(as_built.grating.rulings, wavelength)
 
     # a filter transmits, and its efficiency is computed as a mirror's is
     efficiency_filter = _reflectance(design.filter.material, wavelength, normal)
@@ -559,8 +581,9 @@ def _optics() -> list[aastex.Variable]:
             ),
         ),
         aastex.Variable(
-            # the coating fitted to the witness, on the substrate of the mirror
-            name="primaryEfficiencyMeasured",
+            # the coating fitted to the witness, on the substrate of the
+            # mirror, with the oxide grown by the flight
+            name="primaryEfficiencyAsFlown",
             value=_percent(efficiency_primary),
         ),
         aastex.Variable(
@@ -627,7 +650,7 @@ def _optics() -> list[aastex.Variable]:
             value=_percent(_grooves(as_built.grating.rulings, wavelength)),
         ),
         aastex.Variable(
-            name="gratingEfficiencyMeasured",
+            name="gratingEfficiencyAsFlown",
             value=_percent(efficiency_grating),
         ),
         aastex.Variable(
@@ -674,9 +697,8 @@ def _optics() -> list[aastex.Variable]:
             value=spectrum.Mg_X.wavelength,
         ),
         aastex.Variable(
-            # The efficiency of a channel at the O V line: the product of the
-            # efficiencies of its parts, each the measured value where there
-            # is one.
+            # The efficiency of a channel at the O V line as it flew: the
+            # product of the efficiencies of its parts as they flew.
             name="totalEfficiency",
             value=_fixed(
                 _percent(
@@ -688,6 +710,46 @@ def _optics() -> list[aastex.Variable]:
                 ),
                 2,
             ),
+        ),
+    ]
+
+
+def _period_cutoff(
+    figure_measurement: collections.abc.Callable[..., object],
+) -> u.Quantity:
+    """
+    The period of the ripples whose amplitude the filter of a map of the
+    figure of an optic halves.
+
+    The instrument as built loads each map with the default of its
+    ``period_cutoff``, so the default is the period it is filtered at.
+
+    Parameters
+    ----------
+    figure_measurement
+        The function which loads the map.
+    """
+    signature = inspect.signature(figure_measurement)
+    return signature.parameters["period_cutoff"].default
+
+
+def _figures() -> list[aastex.Variable]:
+    """
+    The variables cited by the captions of the measured figures of the optics
+    and by the table of their surface errors.
+
+    The structure finer than these periods is filtered out of the maps, since
+    it is mostly the error of the interferometer.
+    """
+    optics = esis.flights.f1.optics
+    return [
+        aastex.Variable(
+            name="primaryFigurePeriodCutoff",
+            value=_period_cutoff(optics.primaries.figures.figure_measurement),
+        ),
+        aastex.Variable(
+            name="gratingFigurePeriodCutoff",
+            value=_period_cutoff(optics.gratings.figures.figure_measurement),
         ),
     ]
 
@@ -958,8 +1020,44 @@ def _optimization() -> list[aastex.Variable]:
     gratings, which a Fourier optics model of random figure errors turned into
     the specifications of the optics, and neither that model nor the
     allocations are part of the model of the instrument.
+
+    The MTF with diffraction is the least of the MTFs of
+    :func:`esis_instrument_paper._diffraction.mtf_requirement`, along and
+    across the dispersion and at either field angle, rounded down, so that
+    the prose can say "at least". The fraction of it which the channel as
+    built keeps spans the same four MTFs.
+
+    The channel as built is the least favorable of the four, and the two
+    slope errors are what makes it so: that of its grating, the largest of
+    the four, and that of the sector of the primary mirror under its beam,
+    the largest of the eight.
     """
     frequency = _error_budget.frequency()
+    nyquist = _diffraction.frequency_nyquist()
+    mtf_nyquist = _diffraction.mtf_nyquist(as_built=True)
+
+    mtf_design = _diffraction.mtf_requirement(as_built=False)
+    mtf_as_built = _diffraction.mtf_requirement(as_built=True)
+    ratio_as_built = mtf_as_built / mtf_design
+    ratio_as_built = np.stack([ratio_as_built.x.ndarray, ratio_as_built.y.ndarray])
+
+    # the figures which make the channel as built the least favorable
+    as_built = esis.flights.f1.optics.as_built(num_distribution=0)
+    slope_grating = as_built.grating.slope_error.max().ndarray
+    slope_sector = _diffraction.slope_error_sector().max().ndarray
+
+    # the rays of the point-spread function across the beam on the primary
+    spacing_rays = _error_budget.width_beam() / _diffraction.num_pupil
+
+    # The mesh which supports the filter diffracts the light it passes into
+    # orders, which land on the detector as copies of the image the
+    # wavelength times the distance from the mesh over its period apart.
+    design = esis.flights.f1.optics.design_single(num_distribution=0)
+    mesh = design.filter.material.mesh
+    zero = mesh.efficiency_order(na.Cartesian2dVectorArray(0, 0))
+    distance = design.camera.sensor.translation.z - design.filter.translation.z
+    spacing = (_diffraction.wavelength * distance * mesh.pitch).to(u.um)
+
     return [
         aastex.Variable(
             # the degradation of the MTF at the resolution requirement
@@ -971,22 +1069,89 @@ def _optimization() -> list[aastex.Variable]:
             value=aastex.NoEscape(str(_error_budget.mtf_figure_grating)),
         ),
         aastex.Variable(
-            # Written out rather than set by siunitx, which does not take a
-            # cycle for a unit.
             name="mtfFrequency",
-            value=aastex.NoEscape(
-                rf"\ensuremath{{{frequency.value:.2f}}}~cycles~arcsec$^{{-1}}$"
-            ),
+            value=_cycles(frequency.to_value(u.cycle / u.arcsec)),
+        ),
+        aastex.Variable(
+            # the Nyquist frequency of the pixels along the dispersion
+            name="nyquistFrequencyAlong",
+            value=_cycles(nyquist.x.to(1 / u.arcsec).ndarray.value),
+        ),
+        aastex.Variable(
+            name="nyquistFrequencyAcross",
+            value=_cycles(nyquist.y.to(1 / u.arcsec).ndarray.value),
+        ),
+        aastex.Variable(
+            # the least MTF as built at the Nyquist frequency, along or across
+            # the dispersion, at either field angle
+            name="mtfNyquistAsBuilt",
+            value=_floor(np.minimum(mtf_nyquist.x.min(), mtf_nyquist.y.min())),
         ),
         aastex.Variable(
             # two decimals, as the old draft compared it with the Rayleigh
             # criterion
             name="mtfTotal",
-            value=round(_error_budget.mtf_total(), 2),
+            value=aastex.NoEscape(f"{_error_budget.mtf_total():.2f}"),
         ),
         aastex.Variable(
             name="mtfRayleigh",
             value=round(_error_budget.mtf_rayleigh(), 2),
+        ),
+        aastex.Variable(
+            name="mtfDiffractionDesign",
+            value=_floor(np.minimum(mtf_design.x.min(), mtf_design.y.min())),
+        ),
+        aastex.Variable(
+            # the channel whose optics as built are modeled
+            name="channelAsBuilt",
+            value=_diffraction.channel,
+        ),
+        aastex.Variable(
+            name="gratingSlopeErrorMax",
+            value=_significant(slope_grating.to(u.urad), 2),
+        ),
+        aastex.Variable(
+            name="primarySectorSlopeErrorMax",
+            value=_significant(slope_sector.to(u.urad), 2),
+        ),
+        aastex.Variable(
+            name="mtfDiffractionAsBuilt",
+            value=_floor(np.minimum(mtf_as_built.x.min(), mtf_as_built.y.min())),
+        ),
+        aastex.Variable(
+            # the factor by which the mesh lowers the MTF as designed
+            name="mtfMesh",
+            value=aastex.NoEscape(f"{_diffraction.mtf_mesh():.2f}"),
+        ),
+        aastex.Variable(
+            # the fraction of the MTF as designed which the model as built
+            # keeps, least and most
+            name="mtfRatioAsBuiltMin",
+            value=aastex.NoEscape(f"{ratio_as_built.min():.2f}"),
+        ),
+        aastex.Variable(
+            name="mtfRatioAsBuiltMax",
+            value=aastex.NoEscape(f"{ratio_as_built.max():.2f}"),
+        ),
+        aastex.Variable(
+            # what the error budget allocates to the figures of both optics
+            name="mtfFigureAllocated",
+            value=aastex.NoEscape(
+                f"{_error_budget.mtf_figure_primary * _error_budget.mtf_figure_grating:.2f}"
+            ),
+        ),
+        aastex.Variable(
+            name="primaryRaySpacing",
+            value=_significant(spacing_rays.to(u.mm), 1),
+        ),
+        aastex.Variable(
+            # the light which passes the filter but leaves the zeroth order
+            name="filterMeshDiffractedFraction",
+            value=_percent(1 - zero / mesh.efficiency),
+        ),
+        aastex.Variable(
+            name="filterMeshOrderSpacing",
+            value=spacing.round(),
         ),
     ]
 

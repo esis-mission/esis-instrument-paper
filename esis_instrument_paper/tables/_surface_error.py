@@ -129,8 +129,9 @@ Slope error (both the numerical estimates and the measurements) is worked out by
 boxcar as wide as the sample length, then dividing the difference in height across the integration length by that
 length.
 The measured slope errors are worked out from our own interferometric maps of the figures of the optics
-(Figures~\ref{fig:primaryFigure} and~\ref{fig:gratingFigure}), and the other measurements are those of the
-manufacturers of the optics.
+(Figures~\ref{fig:primaryFigure} and~\ref{fig:gratingFigure}), with the structure finer than
+\primaryFigurePeriodCutoff\ on the primary mirror and \gratingFigurePeriodCutoff\ on the gratings filtered out of them,
+and the other measurements are those of the manufacturers of the optics.
 The measurements of the gratings are the means of the four which flew."""))
 
     with (

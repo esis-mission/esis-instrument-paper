@@ -161,6 +161,8 @@ models, and kept the larger change of the two ends of each tolerance.
 The imaging error budget is displayed in Table~\ref{table:errorBudget}.
 For the primary mirror and grating surface figure contributions, we list the \MTF\ degradations calculated by the
 Fourier optics code.
+For the mesh which supports the filter, we list the factor by which it lowers the \MTF\ of the \PSF\ computed below
+(Figure~\ref{fig:mtf}).
 To quantify the remaining entries, we assume that each term can be represented by a Gaussian function, of RMS radius
 $\sigma$, that ``blurs'' the final image.
 For each tolerance, $\sigma^2 = r^2 - r_0^2$, where $r$ and $r_0$ are the RMS spot radii of the perturbed and optimized
@@ -179,10 +181,50 @@ From Table~\ref{table:errorBudget}, we estimate the total \MTF\ of \ESIS\ at its
 resolution to be \mtfTotal.
 By way of comparison, the widely used Rayleigh criterion~\citep{Rayleigh_1879} for diffraction from a circular aperture
 corresponds to an \MTF\ of \mtfRayleigh\ at the resolution limit.
-This estimate takes the figure of the primary mirror to meet its requirement.
-Its measured slope error does not (Table~\ref{table:error}), so the \MTF\ of \ESIS\ as built is likely somewhat
-lower.""")
+This estimate takes the figure of each optic to leave the \MTF\ allocated to it, although the measured slope error of
+the primary mirror exceeds its requirement (Table~\ref{table:error}).
+Below, we check this against a model of the instrument as built.""")
     subsection_optimization.append(esis_instrument_paper.tables.error_budget())
+    subsection_optimization.append(
+        r"""
+The error budget treats most terms as Gaussian blurs, and the figures of the optics as allocations.
+To check the optics without these approximations, we computed the \PSF\ of a channel at \OV\ including diffraction, as
+designed and as built with the measured figures of the primary mirror and grating (Figure~\ref{fig:psfDiffraction}).
+The \numChannelsWords\ channels share one design, but each has its own grating and its own sector of the octagonal
+primary mirror, and which way the primary mirror was turned about its axis in flight is not known.
+We therefore modeled as built the channel whose measured figures are the least favorable, channel~\channelAsBuilt\ with
+the map of the primary mirror placed as it was measured (Figure~\ref{fig:primaryFigure}).
+Its grating has the largest slope error of the \numChannelsWords, \gratingSlopeErrorMax, and its beam falls on the
+sector of the primary mirror with the largest slope error of the eight, \primarySectorSlopeErrorMax, which is larger
+than that of the whole clear aperture (Table~\ref{table:error}).
+These \PSFs\ also include the diffraction by the mesh which supports the filter (Section~\ref{subsec:CoatingsandFilters}).
+The mesh acts as a crossed transmission grating: of the light which passes the filter, it diffracts
+\filterMeshDiffractedFraction\ out of the zeroth order, into faint copies of the image \filterMeshOrderSpacing\ apart
+along the wires of the mesh.
+Placing the filter far from the \CCD\ keeps the shadow of the mesh below photon statistics, but it does not remove these
+copies, which blur every image.
+Figure~\ref{fig:mtf} shows the \MTF\ of each \PSF.
+At \mtfFrequency, the \MTF\ is at least \mtfDiffractionDesign\ as designed and \mtfDiffractionAsBuilt\ as built, along
+and across the dispersion, at both points of the \FOV\ in Figure~\ref{fig:psfDiffraction}.
+The mesh alone lowers it by a factor of \mtfMesh, its term in Table~\ref{table:errorBudget}.
+The model as built keeps between \mtfRatioAsBuiltMin\ and \mtfRatioAsBuiltMax\ of the \MTF\ as designed, more than the
+\mtfFigureAllocated\ that the error budget allocates to the figures of the primary mirror and grating together, so
+even in this channel the optics as built cost less than their allocation, despite the slope error of the primary
+mirror.
+The measured maps leave out the structure of the figures finer than \primaryFigurePeriodCutoff\ on the primary mirror
+and \gratingFigurePeriodCutoff\ on the grating, which is mostly the error of the interferometer
+(Figures~\ref{fig:primaryFigure} and~\ref{fig:gratingFigure}), so the model leaves it out too.
+Its rays, about \primaryRaySpacing\ apart on the primary mirror, finely sample the structure the maps keep.
+These values include only the optics, not the \CCD\ or the pointing terms of Table~\ref{table:errorBudget}.
+
+The Nyquist frequency of the pixels of the \CCD, \nyquistFrequencyAlong\ along the dispersion and
+\nyquistFrequencyAcross\ across it, is above \mtfFrequency, so the pixels sample the image finely enough for the
+resolution requirement.
+The \MTF\ of the optics as built is still at least \mtfNyquistAsBuilt\ at the Nyquist frequency, however, and reaches
+zero only far above it (Figure~\ref{fig:mtf}), so the pixels undersample the image that the optics form."""
+    )
+    subsection_optimization.append(esis_instrument_paper.figures.psf_diffraction())
+    subsection_optimization.append(esis_instrument_paper.figures.mtf())
     result.append(subsection_optimization)
 
     subsection_vignetting = aastex.Subsection("Vignetting")
@@ -288,7 +330,9 @@ used to shield each \CCD\ from visible light.
 The \Al\ film is supported by a \filterMeshPitch\ line per inch (lpi) \Ni\ mesh, with \filterMeshRatio\ transmission.
 The theoretical filter transmission curve, modeled from CXRO data~\citep{Henke93}, is displayed in
 Figure~\ref{fig:componentEfficiencyVsWavelength}.
-We conservatively estimate filter oxidation at the time of launch as a \filterOxideThickness\ thick layer of Al$_2$O$_3$.
+We estimate that at launch each side of the filter carried a \filterOxideThickness\ thick layer of Al$_2$O$_3$.
+This is more oxide than new filters carry and less than filters aged for a year or more~\citep{Powell90}, and it is
+consistent with the brightness of \OV\ in the flight images.
 
 An \Al\ filter is positioned in front of the focal plane of each \CCD\ by a filter tube, creating a light-tight box with a
 labyrinthine evacuation vent (\eg, Figure~\ref{fig:cameras}).

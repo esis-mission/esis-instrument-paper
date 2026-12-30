@@ -4,7 +4,7 @@ import astropy.units as u
 import numpy as np
 
 import esis_instrument_paper
-from esis_instrument_paper import _grids
+from esis_instrument_paper import _grids, _variables
 
 
 def test_variables():
@@ -68,3 +68,18 @@ def test_thermal_speed_o_v() -> None:
     speed = variables["thermalSpeedOV"].value
     assert np.isclose(speed, expected, atol=0.5 * u.km / u.s)
     assert variables["nonthermalVelocityOV"].value > speed
+
+
+def test_period_cutoff() -> None:
+    """
+    The period a map of a figure is filtered at is the default of the
+    function which loads it, which is what the instrument as built uses.
+    """
+
+    def figure_measurement(
+        axis_x: str = "x",
+        period_cutoff: u.Quantity = 2 * u.mm,
+    ) -> None:
+        """A stand-in for a function which loads a map of a figure."""
+
+    assert _variables._period_cutoff(figure_measurement) == 2 * u.mm

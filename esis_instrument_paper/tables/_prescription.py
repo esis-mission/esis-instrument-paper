@@ -1,4 +1,4 @@
-"""The design parameters of the instrument, and their measured values."""
+"""The design parameters of the instrument, and their values as it flew."""
 
 import esis
 import optika
@@ -34,12 +34,14 @@ def _shape(shape: optika.sags.AbstractSag | optika.apertures.AbstractAperture) -
 
 def prescription() -> pylatex.Table:
     """
-    The design parameters of each part of the instrument, with the measured
-    value beside each one that was measured.
+    The design parameters of each part of the instrument, with its value as
+    it flew beside each one that is known.
 
     The numbers are the variables of :func:`esis_instrument_paper.variables`,
-    so that the table and the prose quote the same ones. Where a design
-    parameter was not measured, it stands alone.
+    so that the table and the prose quote the same ones. The values as flown
+    are measurements, or, for the coatings, fits to measurements carried to
+    the day of the flight, so they are called as flown rather than measured.
+    Where a design parameter has no such value, it stands alone.
     """
     design = esis.flights.f1.optics.design_single(num_distribution=0)
     primary = design.primary_mirror.surface
@@ -61,7 +63,7 @@ def prescription() -> pylatex.Table:
             ("Coating", r"\SiCShort\ single layer, optimized for \OV"),
             (
                 r"Efficiency (\OV)",
-                r"\primaryEfficiency\ (\primaryEfficiencyMeasured)",
+                r"\primaryEfficiency\ (\primaryEfficiencyAsFlown)",
             ),
         ],
         "Field stop": [
@@ -102,7 +104,7 @@ def prescription() -> pylatex.Table:
             ),
             (
                 r"Efficiency (\OV)",
-                r"\gratingEfficiency\ (\gratingEfficiencyMeasured)",
+                r"\gratingEfficiency\ (\gratingEfficiencyAsFlown)",
             ),
         ],
         r"Filters (\numChannels)": [
@@ -143,7 +145,7 @@ def prescription() -> pylatex.Table:
         centering.create(pylatex.Tabular(table_spec="lll")) as tabular,
     ):
         tabular.escape = False
-        tabular.add_row(["Component", "Parameter", "Calculated value (measured value)"])
+        tabular.add_row(["Component", "Parameter", "Calculated value (as-flown value)"])
         for component, rows in components.items():
             tabular.add_hline()
             for index, (parameter, value) in enumerate(rows):
