@@ -325,6 +325,15 @@ Descour, M.~R., Volin, C.~E., Dereniak, E.~L., {et~al.} 1997,
   identifications of Fe XVII spectral lines in solar flares},} \mnras, 212,
   41P, \dodoi{10.1093/mnras/212.1.41P}
 
+% type= article
+\bibitem[{M. {Fern{\'a}ndez-Perea} {et~al.}(2012){Fern{\'a}ndez-Perea},
+  {Soufli}, {Robinson}, {De Marcos}, {M{\'e}ndez}, {Larruquert}, \&
+  {Gullikson}}]{FernandezPerea_2012}
+{Fern{\'a}ndez-Perea}, M., {Soufli}, R., {Robinson}, J.~C., {et~al.} 2012,
+  \bibinfo{title}{{Triple-wavelength, narrowband Mg/SiC multilayers with
+  corrosion barriers and high peak reflectance in the 25-80 nm wavelength
+  region},} Optics Express, 20, 24018, \dodoi{10.1364/OE.20.024018}
+
 % type= phdthesis
 \bibitem[{J.~L. {Fox}(2011){Fox}}]{Fox11}
 {Fox}, J.~L. 2011, \bibinfo{title}{{Snapshot imaging spectroscopy of the solar
@@ -761,6 +770,14 @@ Smart, R.~T., Parker, J.~D., \& Kankelborg, C.~C. 2026{\natexlab{a}}, {esis},
   Kankelborg}]{optika}
 Smart, R.~T., Parker, J.~D., \& Kankelborg, C.~C. 2026{\natexlab{b}}, {optika},
   v3.13.0 Zenodo, \dodoi{10.5281/zenodo.24751752}
+
+% type= article
+\bibitem[{R. {Soufli} {et~al.}(2012){Soufli}, {Fern{\'a}ndez-Perea}, {Baker},
+  {Robinson}, {Alameda}, \& {Walton}}]{Soufli_2012}
+{Soufli}, R., {Fern{\'a}ndez-Perea}, M., {Baker}, S.~L., {et~al.} 2012,
+  \bibinfo{title}{{Spontaneously intermixed Al-Mg barriers enable
+  corrosion-resistant Mg/SiC multilayer coatings},} Applied Physics Letters,
+  101, 043111, \dodoi{10.1063/1.4737649}
 
 % type= article
 \bibitem[{ {SPICE Consortium} {et~al.}(2020){SPICE Consortium}, {Anderson},
